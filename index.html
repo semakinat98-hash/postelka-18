@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Постелька_18 — бот для сообщений</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f7f4f7; --bg2:#ebe2ea; --head:#8f7594;
+    --ink:#2a2229; --muted:#6c5f69;
+    --card:#ffffff; --bot:#ffffff; --me:#8f7594; --me-ink:#fff;
+    --accent:#b47d93; --accent-dark:#9c6880; --accent-soft:#f5e8ee; --line:#e6d6e0;
+    --rose:#e9d3d3;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Manrope",system-ui,sans-serif;color:var(--ink);
+    background:
+      radial-gradient(1200px 700px at 15% 10%, #f7f8f9 0%, transparent 60%),
+      radial-gradient(1000px 700px at 90% 90%, #dde3e7 0%, transparent 55%),
+      var(--bg);
+    display:flex;align-items:center;justify-content:center;
+    gap:72px;padding:40px 32px;min-height:100vh;overflow-x:hidden;
+  }
+  .intro{max-width:380px}
+  .intro h1{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:52px;line-height:1.02;letter-spacing:-.5px}
+  .intro p{margin-top:18px;font-size:17px;line-height:1.55;color:var(--muted)}
+  .intro .tag{display:inline-block;margin-bottom:20px;padding:6px 14px;border-radius:99px;background:var(--head);color:#fff;font-size:13px;font-weight:600;letter-spacing:.3px}
+
+  .phone{
+    width:390px;height:780px;max-height:calc(100vh - 80px);min-height:600px;
+    background:var(--card);border-radius:38px;
+    box-shadow:0 30px 70px -25px rgba(70,45,70,.3), 0 0 0 10px #fff, 0 0 0 11px #e2d4df;
+    display:flex;flex-direction:column;overflow:hidden;flex-shrink:0;
+  }
+  .head{display:flex;align-items:center;gap:12px;padding:20px 20px 16px;background:var(--head);color:#fff}
+  .ava{width:44px;height:44px;border-radius:50%;flex-shrink:0;
+    background:#fff;display:grid;place-items:center;
+    font-family:"Cormorant Garamond",serif;font-size:24px;font-weight:600;color:var(--head)}
+  .head b{display:block;font-size:16px;font-weight:600}
+  .head small{display:flex;align-items:center;gap:6px;font-size:13px;color:rgba(255,255,255,.82);margin-top:2px}
+  .head small i{width:7px;height:7px;border-radius:50%;background:#8fd19e;display:inline-block}
+
+  .chat{flex:1;overflow-y:auto;padding:18px 16px 8px;display:flex;flex-direction:column;gap:10px;
+    background:#faf7f9;scroll-behavior:smooth}
+  .msg{max-width:84%;padding:11px 14px;border-radius:18px;font-size:14.5px;line-height:1.5;
+    opacity:0;transform:translateY(6px);animation:in .45s ease forwards}
+  .bot{align-self:flex-start;background:var(--bot);border-bottom-left-radius:6px;border:1px solid #ebe0e8;box-shadow:0 1px 2px rgba(70,45,70,.05)}
+  .me{align-self:flex-end;background:var(--me);color:var(--me-ink);border-bottom-right-radius:6px}
+  .msg .t{font-weight:700;font-size:15px;margin-bottom:6px}
+  .price{width:100%;border-collapse:collapse;margin:2px 0 6px}
+  .price td{padding:4px 0;border-bottom:1px solid #efe6ec;font-size:14px}
+  .price td:last-child{text-align:right;font-weight:600;white-space:nowrap;padding-left:12px}
+  .price tr:last-child td{border-bottom:none}
+  .sum .price td:last-child{white-space:normal;padding-left:16px}
+  .sum .price tr:last-child td{font-size:15px;padding-top:7px}
+  .note{color:var(--muted);font-size:13px}
+  .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+  .chip{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--accent-soft);color:#6e4d63}
+  .msg.wide{max-width:none;width:calc(100% + 16px);margin-right:-16px;padding:0;background:none;box-shadow:none;border-radius:0}
+  .msg.wide{position:relative}
+  .arr{position:absolute;top:38px;width:36px;height:36px;border-radius:50%;border:none;cursor:pointer;
+    background:var(--accent);color:#fff;box-shadow:0 3px 10px rgba(70,45,70,.28);
+    display:grid;place-items:center;transition:opacity .25s ease, transform .15s ease;z-index:2}
+  .arr svg{width:18px;height:18px}
+  .arr:active{transform:scale(.92)}
+  .arr.prev{left:6px}
+  .arr.next{right:22px}
+  .arr.off{opacity:0;pointer-events:none}
+  .car{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 16px 6px 0;scrollbar-width:none}
+  .car::-webkit-scrollbar{display:none}
+  .cc{flex:0 0 152px;scroll-snap-align:start;background:#fff;border-radius:16px;overflow:hidden;border:1px solid #ebe0e8;box-shadow:0 1px 3px rgba(70,45,70,.07);display:flex;flex-direction:column}
+  .sw{height:112px;position:relative}
+  .sw.big{height:120px;margin:-11px -14px 10px;border-radius:18px 18px 0 0}
+  .cb{padding:10px 11px 11px;display:flex;flex-direction:column;gap:3px;flex:1}
+  .cb b{font-size:14px;font-weight:700;line-height:1.3}
+  .cb span{font-size:12px;color:var(--muted);line-height:1.35}
+  .cbtn{margin-top:auto;font:inherit;font-size:13px;font-weight:600;color:#fff;background:var(--accent);border:none;border-radius:10px;padding:9px;cursor:pointer;transition:transform .15s ease, background .2s ease}
+  .cb > :nth-last-child(2){margin-bottom:8px}
+  .cbtn:hover{background:var(--accent-dark)}
+  .cbtn:active{transform:scale(.96)}
+  .typing{align-self:flex-start;background:#fff;border-radius:18px;border-bottom-left-radius:6px;padding:13px 16px;display:flex;gap:4px}
+  .typing span{width:6px;height:6px;border-radius:50%;background:#b29fb0;animation:dot 1s infinite}
+  .typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+
+  .keys{padding:10px 14px 4px;display:flex;flex-wrap:wrap;gap:7px;background:#fff;border-top:1px solid var(--line);min-height:58px}
+  .key{font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);background:#fff;
+    border:1.5px solid #e1d0dc;border-radius:14px;padding:10px 13px;cursor:pointer;flex:1 1 auto;text-align:center;
+    transition:transform .15s ease, background .2s ease, border-color .2s ease}
+  .key:hover{border-color:var(--accent);color:var(--accent)}
+  .key:active{transform:scale(.96)}
+  .key.main{background:var(--accent);border-color:var(--accent);color:#fff}
+  .key.main:hover{background:var(--accent-dark);color:#fff}
+  .input{display:flex;gap:8px;padding:8px 14px 16px;background:#fff}
+  .input input{flex:1;font:inherit;font-size:14px;border:1.5px solid #e1d0dc;border-radius:22px;padding:11px 16px;outline:none;background:#fff;min-width:0}
+  .input input:focus{border-color:var(--accent)}
+  .input button{width:42px;height:42px;border-radius:50%;border:none;background:var(--accent);color:#fff;cursor:pointer;flex-shrink:0;transition:transform .15s}
+  .input button:active{transform:scale(.92)}
+  .input svg{width:18px;height:18px;display:block;margin:auto}
+
+  @keyframes in{to{opacity:1;transform:none}}
+  @keyframes dot{0%,100%{opacity:.35}50%{opacity:1}}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .intro>*{opacity:0;animation:rise .7s ease forwards}
+  .intro>*:nth-child(2){animation-delay:.12s}.intro>*:nth-child(3){animation-delay:.24s}
+
+  @media (max-width:1000px){
+    body{flex-direction:column;gap:28px;padding:28px 18px;justify-content:flex-start}
+    .intro{text-align:center;max-width:440px}
+    .intro h1{font-size:40px}
+    .intro p{font-size:16px}
+  }
+  @media (max-width:480px){
+    body{padding:18px 14px 16px;gap:14px}
+    .intro h1{font-size:28px}
+    .intro p{display:none}
+    .intro .tag{margin-bottom:10px;font-size:12px}
+    .phone{width:100%;height:calc(100vh - 120px);height:calc(100dvh - 120px);max-height:none;min-height:520px;border-radius:28px;
+      box-shadow:0 20px 50px -25px rgba(80,50,80,.35), 0 0 0 1px var(--line)}
+  }
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <span class="tag">Демо для Постелька_18</span>
+  <h1>Бот ответит, пока вы&nbsp;шьете</h1>
+  <p>Цены, заказ и&nbsp;доставка сразу в&nbsp;сообщениях группы. Сложные вопросы бот передаст вам</p>
+</div>
+
+<div class="phone">
+  <div class="head">
+    <div class="ava">П</div>
+    <div><b>Постелька_18Ижевск</b><small><i></i>отвечает сразу</small></div>
+  </div>
+  <div class="chat" id="chat"></div>
+  <div class="keys" id="keys"></div>
+  <form class="input" id="form">
+    <input id="text" placeholder="Напишите сообщение" autocomplete="off">
+    <button aria-label="Отправить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
+  </form>
+</div>
+
+<script>
+const nb = s => s.replace(/ (в|и|с|к|у|о|а|по|на|за|из|от|до|не|или|для|без|вас|вы|я) /gi, ' $1 ');
+const table = rows => '<table class="price">' + rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('') + '</table>';
+const chips = list => '<div class="chips">' + list.map(c => `<span class="chip">${c}</span>`).join('') + '</div>';
+const after = [{l:'Заказать',to:'order',main:true},{l:'Другая ткань',to:'fabrics'},{l:'В меню',to:'menu'}];
+
+const N = {
+  start:{text:[
+    'Здравствуйте! Это Постелька_18&nbsp;🤍',
+    'Я Марина, шью постельное белье из 100% хлопка по вашим размерам. Пока я за машинкой, бот подскажет главное. Что вас интересует?'
+  ], keys:'menuKeys'},
+  menu:{text:['Что вас интересует?'], keys:'menuKeys'},
+  other:{text:['Еще шью из бязи, сатина, сатина твил, тенселя, вареного хлопка, фланели и муслина.','Напишите, какая ткань нравится, и я пришлю цену и расцветки.'], keys:[{l:'Задать вопрос',to:'marina',main:true},{l:'В меню',to:'menu'}]},
+  order:{text:['Напишите сюда одним сообщением:<br>1. Ткань и цвет<br>2. Размер комплекта или свои размеры<br>3. Ваш город','Я посчитаю и пришлю счет от имени группы или со своей страницы. Других помощников у меня нет, будьте внимательны.'], keys:[{l:'Доставка',to:'delivery'},{l:'В меню',to:'menu'}], wait:true},
+  delivery:{text:['Отправляю по всей России Почтой и СДЭК.','В Ижевске можно забрать самой: Ключевой поселок 23/1, первый этаж, вывеска «постельное белье».<div class="note" style="margin-top:6px">Пн–пт 11:00–17:30, сб 12:00–14:00, вс по договоренности. Перед приходом позвоните, номер в описании группы</div>'], keys:[{l:'Заказать',to:'order',main:true},{l:'В меню',to:'menu'}]},
+  size:{text:['Шью сама, поэтому учту любые размеры. Напишите размеры матраса, одеяла и подушек, а я посчитаю цену.','Можно отдельно пододеяльник, простыню, простыню на резинке или наволочки, а еще молнии, кнопки или пуговицы.'], keys:[{l:'Каталог',to:'pick'},{l:'В меню',to:'menu'}], wait:true},
+  more:{text:['Кроме белья шью одеяла, пледы, покрывала, наматрасники, бортики в кроватку, шторы, полотенца и лежанки для питомцев.','Напишите, что нужно и какого размера, я пришлю цену.'], keys:[{l:'В меню',to:'menu'}], wait:true},
+  marina:{text:['Напишите вопрос, я отвечу лично. Обычно отвечаю пн–пт с 11:00 до 17:30.'], keys:[{l:'В меню',to:'menu'}], wait:true},
+  handed:{text:['Спасибо! Передала Марине, она ответит лично в рабочее время&nbsp;🤍'], keys:[{l:'В меню',to:'menu'}]}
+};
+/* Ткани и образцы. Образцы условные: потом заменить фото Марины из раздела «Товары» */
+const sheen = 'linear-gradient(120deg,rgba(255,255,255,.38),rgba(255,255,255,0) 45%,rgba(0,0,0,.10))';
+const SW = {
+  stripe: c => `${sheen},repeating-linear-gradient(90deg,rgba(255,255,255,.2) 0 2px,rgba(255,255,255,0) 2px 7px),${c}`,
+  brush:  c => `${sheen},radial-gradient(circle at 30% 25%,rgba(255,255,255,.45),rgba(255,255,255,0) 60%),${c}`,
+  roses:  () => `${sheen},radial-gradient(circle,#d98a95 0 5px,#f2c6cb 6px 9px,rgba(0,0,0,0) 10px) 0 0/34px 34px,radial-gradient(circle,#8fae86 0 3px,rgba(0,0,0,0) 4px) 17px 17px/34px 34px,#fbf3ee`,
+  tri:    () => `${sheen},linear-gradient(135deg,#9bb3c9 25%,rgba(0,0,0,0) 25%) 0 0/24px 24px,linear-gradient(315deg,#e5c3a3 25%,rgba(0,0,0,0) 25%) 0 0/24px 24px,#f7f3ec`,
+  dots:   () => `${sheen},radial-gradient(circle,#c7a3c9 0 3px,rgba(0,0,0,0) 4px) 0 0/18px 18px,#f6f0f4`
+};
+const FAB = {
+  poplin:{name:'Поплин', plain:'С рисунком, на каждый день', from:'от 2 900 ₽', ask:'Выберите рисунок', extra:'+300',
+    prices:[['1,5-спальный','2 900 ₽'],['2-спальный','3 100 ₽'],['Евро','4 000 ₽'],['Семейный','4 600 ₽']],
+    items:[['Розочки',SW.roses()],['Треугольники',SW.tri()],['Другие рисунки',SW.dots()]]},
+  stripe:{name:'Сатин страйп', plain:'Однотонный, с легким блеском', from:'от 3 600 ₽', ask:'Выберите цвет', extra:'+400',
+    prices:[['1,5-спальный','3 600 ₽'],['2-спальный','3 900 ₽'],['2-спальный с евро простыней','4 200 ₽'],['Евро','4 300 ₽'],['Семейный','4 900 ₽']],
+    items:[['Лаванда','#b9a7cf'],['Дымчатая роза','#d4aeb0'],['Фисташка','#c3cfa6'],['Черника','#4b4a6b'],['Шоколад','#6b4a3a'],['Розовый жемчуг','#ecd2cf'],['Серый','#a9a8ab'],['Крем-брюле','#e3cba5'],['Белый','#f6f4f0']].map(([n,c]) => [n,SW.stripe(c)])},
+  brush:{name:'Сатин браш', plain:'Матовый и очень мягкий', from:'от 6 500 ₽', ask:'Выберите цвет', extra:'+400',
+    prices:[['1,5-спальный','6 500 ₽'],['2-спальный','6 900 ₽'],['2-спальный с евро простыней','7 200 ₽'],['Евро','7 700 ₽'],['Семейный','8 700 ₽']],
+    items:[['Бежевый','#d9c4a8'],['Молочный','#f1ebdf']].map(([n,c]) => [n,SW.brush(c)])}
+};
+const card = (bg, title, sub, to, label, btn) =>
+  `<div class="cc"><div class="sw" style="background:${bg}"></div><div class="cb"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}<button class="cbtn" data-to="${to}" data-l="${label}">${btn}</button></div></div>`;
+const car = cards => '<div class="car">' + cards.join('') + '</div>';
+
+N.fabrics = {text:[
+  'Выберите ткань. Листайте и выберите, что нравится',
+  car([
+    ...Object.entries(FAB).map(([id,f]) => card(f.items[0][1], f.plain, `${f.name} · ${f.from.replace(/ /g,' ')}`, id, f.name, 'Смотреть')),
+    card(SW.dots(), 'Другие ткани', 'Бязь, тенсель, фланель, муслин', 'other', 'Другие ткани', 'Смотреть')
+  ]),
+  '<div class="note">Образцы условные, здесь будут фото ваших комплектов</div>'
+], keys:[{l:'В меню',to:'menu'}]};
+N.pick = {text:['Что вы ищете?'], keys:[
+  {l:'Постельное белье',to:'bed',main:true},{l:'Одеяла',to:'blankets'},
+  {l:'Пледы, покрывала',to:'plaids'},{l:'Для малышей',to:'kids'},{l:'Шторы, полотенца',to:'home'},{l:'В меню',to:'menu'}]};
+N.bed = {text:['Какое белье вам нужно?'], keys:[
+  {l:'Комплект с пододеяльником',to:'fabrics',main:true},{l:'Комплект с облегченным одеялом',to:'quilt_set'},
+  {l:'Простыни, наволочки отдельно',to:'separate'},{l:'Детское белье',to:'poplin'},{l:'Назад',to:'pick'}]};
+N.quilt_set = {text:['<div class="t">Комплект с облегченным одеялом</div>Вместо пододеяльника в комплекте облегченное одеяло в расцветке, к нему простыня и наволочки. Одеяло из 100% хлопка, наполнитель силиконизированное волокно, без клея и пропиток. Днем оно заменяет покрывало.',
+  'Выберите расцветку'], keys:[{l:'Другой комплект',to:'bed'},{l:'В меню',to:'menu'}], qs:true};
+N.quilt = {text:['<div class="t">Одеяло в расцветке</div>Одеяло из 100% хлопка, наполнитель силиконизированное волокно, без клея и пропиток. Можно без пододеяльника, днем оно заменяет покрывало.',
+  'Какое одеяло вам нужно?'], keys:[{l:'Облегченное',to:'quilt_light',main:true},{l:'Классика, теплее',to:'quilt_classic'},{l:'Назад',to:'blankets'}]};
+N.quilt_light = {text:['Облегченные одеяла сейчас в зимних расцветках.','Напишите размер, я пришлю цену и фото расцветок.'], keys:[{l:'Каталог',to:'pick'},{l:'В меню',to:'menu'}], wait:true};
+N.quilt_classic = {text:['Классика воздушная и теплая: согревает, но не перегревает.','Напишите размер, я пришлю цену и фото расцветок.'], keys:[{l:'Каталог',to:'pick'},{l:'В меню',to:'menu'}], wait:true};
+const ask = [{l:'Каталог',to:'pick'},{l:'В меню',to:'menu'}];
+N.separate = {text:['Шью отдельно пододеяльники, простыни, простыни на резинке и наволочки любых размеров, из любой ткани.','Напишите, что нужно и какого размера, я пришлю цену.'], keys:ask, wait:true};
+N.blankets = {text:['Какое одеяло вам нужно?'], keys:[{l:'Из мериноса',to:'merino',main:true},{l:'В расцветке, отдельно',to:'quilt'},{l:'Назад',to:'pick'}]};
+N.merino = {text:['Зимние и всесезонные одеяла из мериноса, это нежная овечья шерсть.','Напишите размер одеяла, я пришлю цену и скажу, что есть в наличии.'], keys:ask, wait:true};
+N.plaids = {text:['Пледы и покрывала шью на заказ под ваш размер. Детские пледы 130×100 см: с одной стороны нежный плюш, с другой муслин.','Напишите, что нужно, я пришлю цену.'], keys:ask, wait:true};
+N.kids = {text:['Для малышей: детское постельное белье, пледы 130×100 см из плюша и муслина, бортики в кроватку, кармашки на шкафчик в детский сад.','Напишите, что нужно, я пришлю цену.'], keys:[{l:'Детское белье',to:'poplin'},...ask], wait:true};
+N.home = {text:['Еще шью шторы, полотенца, парео, непромокаемые наматрасники и лежанки для питомцев.','Напишите, что нужно и какого размера, я пришлю цену.'], keys:ask, wait:true};
+N.prices = N.fabrics;
+Object.entries(FAB).forEach(([id,f]) => {
+  N[id] = {text:[`<div class="t">${f.name}</div>${f.ask}`,
+    car(f.items.map(([n,bg],i) => card(bg, n, '', `${id}_${i}`, n, 'Выбрать')))],
+    keys:[{l:'Другая ткань',to:'fabrics'},{l:'В меню',to:'menu'}]};
+  f.items.forEach(([n,bg],i) => {
+    N[`${id}_${i}`] = {text:[`<div class="sw big" style="background:${bg}"></div><div class="t">${f.name}, ${n.toLowerCase()}</div>` +
+      table(f.prices) + `<div class="note">Простыня увеличенная или на&nbsp;резинке ${f.extra}&nbsp;₽</div>`],
+      keys:[{l:'Выбрать размер',to:`sz|${id}|${i}`,main:true},{l:'Другая ткань',to:'fabrics'},{l:'В меню',to:'menu'}]};
+  });
+});
+
+/* Заказ кнопками: размер → простыня → получение → итог */
+const QS = {name:'Комплект с облегченным одеялом', sizes:['1,5-спальный','2-спальный','Евро','Семейный'], items:[
+  ['Снежинки', `${sheen},radial-gradient(circle,#fff 0 3px,rgba(0,0,0,0) 4px) 0 0/22px 22px,radial-gradient(circle,#dfe7ef 0 2px,rgba(0,0,0,0) 3px) 11px 11px/22px 22px,#7f97ad`],
+  ['Клетка', `${sheen},linear-gradient(90deg,rgba(176,58,58,.55) 50%,rgba(0,0,0,0) 50%) 0 0/28px 28px,linear-gradient(rgba(176,58,58,.55) 50%,rgba(0,0,0,0) 50%) 0 0/28px 28px,#f4ece2`],
+  ['Новогодний рисунок', `${sheen},radial-gradient(circle,#b8434b 0 5px,#f3d3c8 6px 9px,rgba(0,0,0,0) 10px) 0 0/34px 34px,radial-gradient(circle,#d8b26a 0 3px,rgba(0,0,0,0) 4px) 17px 17px/34px 34px,#fbf5ee`]]};
+QS.items.forEach(([n,bg],i) => {
+  N[`qs_${i}`] = {text:[`<div class="sw big" style="background:${bg}"></div><div class="t">Комплект с одеялом, ${n.toLowerCase()}</div>Облегченное одеяло, простыня и наволочки. Цену пришлю после выбора размера.`],
+    keys:[{l:'Выбрать размер',to:`sz|qs|${i}`,main:true},{l:'Другая расцветка',to:'quilt_set'},{l:'В меню',to:'menu'}]};
+});
+N.quilt_set.text.push(car(QS.items.map(([n,bg],i) => card(bg, n, '', `qs_${i}`, n, 'Выбрать'))), '<div class="note">Образцы условные, здесь будут фото ваших расцветок</div>');
+const rub = n => n.toLocaleString('ru-RU').replace(/\s/g,'\u00a0') + '\u00a0₽';
+const num = t => parseInt(t.replace(/\D/g,''),10);
+function dyn(id){
+  const [step, fab, i, r, sh, g] = id.split('|');
+  const qs = fab === 'qs', f = FAB[fab];
+  const item = qs ? `С облегченным одеялом, ${QS.items[i][0].toLowerCase()}` : `${f.name}, ${f.items[i][0].toLowerCase()}`;
+  const sizes = qs ? QS.sizes.map(x => [x,'']) : f.prices;
+  const back = qs ? `qs_${i}` : `${fab}_${i}`;
+  const base = `${fab}|${i}`;
+  const sheets = qs ? null : [['Обычная',0],['На резинке',num(f.extra)],['Увеличенная',num(f.extra)]];
+  if(step === 'sz') return {text:['Какой размер нужен?'], keys:[
+    ...sizes.map(([n,pr],k) => ({l: pr ? `${n} · ${pr}` : n, to: qs ? `dl|${base}|${k}|0` : `sh|${base}|${k}`})),
+    {l:'Свой размер',to:'size'},{l:'Назад',to:back}]};
+  if(step === 'sh') return {text:['Какая нужна простыня?'], keys:[
+    ...sheets.map(([n,add],k) => ({l: add ? `${n} +${rub(add)}` : n, to:`dl|${base}|${r}|${k}`})),{l:'Назад',to:`sz|${base}`}]};
+  if(step === 'dl') return {text:['Как вам удобнее получить заказ?'], keys:[
+    {l:'Заберу в Ижевске',to:`sm|${base}|${r}|${sh}|p`,main:true},{l:'Доставка по России',to:`sm|${base}|${r}|${sh}|d`},{l:'Назад',to: qs ? `sz|${base}` : `sh|${base}|${r}`}]};
+  const [sn, sp] = sizes[r];
+  const sheet = qs ? null : sheets[sh];
+  const total = qs ? null : num(sp) + sheet[1];
+  if(step === 'sm') return {text:[`<div class="t">Ваш заказ</div><div class="sum">` + table([
+      ['Комплект', item], ['Размер', sn], ...(qs ? [] : [['Простыня', sheet[0].toLowerCase()]]),
+      ['Получение', g === 'p' ? 'самовывоз, Ижевск' : 'доставка по России'],
+      ['Итого', qs ? 'цену пришлю' : rub(total)]]) + '</div>' +
+      `<div class="note">${g === 'd' ? 'Стоимость доставки посчитаю отдельно' : 'Ключевой поселок 23/1, перед приходом позвоните'}</div>`],
+    keys:[{l:'Отправить заказ Марине',to:`ok|${base}|${r}|${sh}|${g}`,main:true},{l:'Изменить',to:`sz|${base}`},{l:'В меню',to:'menu'}]};
+  if(step === 'ok') return g === 'd'
+    ? {text:['Спасибо, заказ у меня 🤍','Напишите ваш город, я посчитаю доставку и пришлю счет сюда же, в сообщения.'], keys:[{l:'В меню',to:'menu'}], wait:true}
+    : {text:['Спасибо, заказ у меня 🤍','Пришлю счет сюда же, в сообщения, и напишу, когда все будет готово.'], keys:[{l:'В меню',to:'menu'}]};
+}
+
+const menuKeys = [{l:'Каталог',to:'pick',main:true},{l:'Как заказать',to:'order'},{l:'Доставка',to:'delivery'},{l:'Свой размер',to:'size'},{l:'Задать вопрос',to:'marina'}];
+
+const words = [
+  [/с облегч\S* одеял|с одеялом|комплект с облегч/i,'quilt_set'],
+  [/облегч|без пододеял|вместо пододеял|вместо покрывал/i,'quilt'],
+  [/одеял/i,'blankets'],
+  [/плед|покрывал/i,'plaids'],
+  [/детск|малыш|бортик|кроватк/i,'kids'],
+  [/штор|полотен|наматрас|лежанк|парео/i,'home'],
+  [/простын|наволоч|пододеял/i,'separate'],
+  [/цен|скольк|стоим|евро|2.?х? ?сп|двуспал|семейн|полутор/i,'prices'],
+  [/заказ|оплат|счет|счёт/i,'order'],
+  [/достав|сдэк|cdek|почт|адрес|забрат|самовывоз|где вы/i,'delivery'],
+  [/размер|матрас/i,'size'],
+  [/ткан|цвет|расцвет/i,'fabrics'],
+  [/белье|бельё|комплект/i,'bed'],
+  [/выбрат|каталог|посмотр|ассортимент/i,'pick']
+];
+
+const chat = document.getElementById('chat'), keys = document.getElementById('keys');
+let waiting = false, busy = false;
+
+function add(html, who){
+  const d = document.createElement('div');
+  const wide = html.startsWith('<div class="car');
+  d.className = 'msg ' + who + (wide ? ' wide' : '');
+  d.innerHTML = who === 'bot' && !wide ? nb(html) : html;
+  chat.appendChild(d);
+  if(wide) arrows(d);
+  chat.scrollTop = chat.scrollHeight;
+}
+function arrows(d){
+  const c = d.querySelector('.car');
+  const mk = (cls, dir, path) => {
+    const b = document.createElement('button');
+    b.className = 'arr ' + cls; b.setAttribute('aria-label', dir > 0 ? 'Дальше' : 'Назад');
+    b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
+    b.onclick = () => c.scrollBy({left: dir * 162, behavior:'smooth'});
+    d.appendChild(b); return b;
+  };
+  const prev = mk('prev', -1, 'M15 6l-6 6 6 6'), next = mk('next', 1, 'M9 6l6 6-6 6');
+  const upd = () => {
+    prev.classList.toggle('off', c.scrollLeft < 4);
+    next.classList.toggle('off', c.scrollLeft + c.clientWidth > c.scrollWidth - 4);
+  };
+  c.addEventListener('scroll', upd); setTimeout(upd, 50);
+}
+chat.addEventListener('click', e => {
+  const b = e.target.closest('.cbtn');
+  if(!b || busy) return;
+  add(b.dataset.l,'me'); go(b.dataset.to);
+});
+function setKeys(list){
+  keys.innerHTML = '';
+  list.forEach(k => {
+    const b = document.createElement('button');
+    b.className = 'key' + (k.main ? ' main' : ''); b.textContent = k.l;
+    b.onclick = () => { if(busy) return; add(k.l,'me'); go(k.to); };
+    keys.appendChild(b);
+  });
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function go(id){
+  busy = true; keys.innerHTML = '';
+  const n = N[id] || dyn(id);
+  for(const t of n.text){
+    const ty = document.createElement('div'); ty.className = 'typing'; ty.innerHTML = '<span></span><span></span><span></span>';
+    chat.appendChild(ty); chat.scrollTop = chat.scrollHeight;
+    await sleep(650); ty.remove(); add(t,'bot'); await sleep(220);
+  }
+  waiting = !!n.wait;
+  setKeys(n.keys === 'menuKeys' ? menuKeys : n.keys);
+  chat.scrollTop = chat.scrollHeight;
+  busy = false;
+}
+document.getElementById('form').onsubmit = e => {
+  e.preventDefault();
+  const inp = document.getElementById('text'), v = inp.value.trim();
+  if(!v || busy) return;
+  inp.value = ''; add(v.replace(/</g,'&lt;'),'me');
+  if(waiting){ go('handed'); return; }
+  const hit = words.find(w => w[0].test(v));
+  go(hit ? hit[1] : 'handed');
+};
+go('start');
+</script>
+</body>
+</html>
