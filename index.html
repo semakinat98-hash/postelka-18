@@ -192,7 +192,7 @@ const car = cards => '<div class="car">' + cards.join('') + '</div>';
 N.fabrics = {text:[
   'Выберите ткань. Листайте и выберите, что нравится',
   car([
-    ...Object.entries(FAB).map(([id,f]) => card(f.items[0][1], f.plain, `${f.name} · ${f.from.replace(/ /g,' ')}`, id, f.name, 'Смотреть')),
+    ...Object.entries(FAB).map(([id,f]) => card(f.items[0][1], nb(' '+f.plain).trim(), `${f.name} · ${f.from.replace(/ /g,' ')}`, id, f.name, 'Смотреть')),
     card(SW.dots(), 'Другие ткани', 'Бязь, тенсель, фланель, муслин', 'other', 'Другие ткани', 'Смотреть')
   ]),
   '<div class="note">Образцы условные, здесь будут фото ваших комплектов</div>'
