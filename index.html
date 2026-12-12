@@ -259,7 +259,7 @@ function dyn(id){
   const sheet = qs ? null : sheets[sh];
   const total = qs ? null : num(sp) + sheet[1];
   if(step === 'sm') return {text:[`<div class="t">Ваш заказ</div><div class="sum">` + table([
-      ['Комплект', item], ['Размер', sn], ...(qs ? [] : [['Простыня', sheet[0].toLowerCase()]]),
+      ['Комплект', item.replace(/, ([^,]+)$/, ', <span style="white-space:nowrap">$1</span>')], ['Размер', sn], ...(qs ? [] : [['Простыня', sheet[0].toLowerCase()]]),
       ['Получение', g === 'p' ? 'самовывоз, Ижевск' : 'доставка по России'],
       ['Итого', qs ? 'цену пришлю' : rub(total)]]) + '</div>' +
       `<div class="note">${g === 'd' ? 'Стоимость доставки посчитаю отдельно' : 'Ключевой поселок 23/1, перед приходом позвоните'}</div>`],
